@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flip Match – a memory game</title><link rel="stylesheet" href="css/style.css"></head><body>
+<main>
+  <h1>Find every pair.</h1>
+  <p class="lead">Flip cards, remember where things are, and clear the board in as few moves as you can. Three levels, three stars each.</p>
+  <div class="row"><a class="btn go" href="levels.html">Start playing</a><a class="btn" href="scores.html">Your scores</a></div>
+  <div class="hero" id="hero" aria-label="Try flipping a card"></div>
+  <div class="tips">
+    <p>Tap two cards. If they match, they stay open.</p>
+    <p>Fewer moves earn more stars. Beat a level to unlock the next.</p>
+    <p>Everything is saved in your browser. Nothing is uploaded.</p>
+  </div>
+</main>
+<script src="js/core.js"></script>
+<script>
+var h=document.getElementById('hero');
+['🚀','🪐','🌍','⭐','🌙','🛰️','🔭','☄️'].forEach(function(s){
+  var b=document.createElement('button');b.className='card';b.setAttribute('aria-label','Demo card');
+  b.innerHTML='<span class="in"><span class="f back"></span><span class="f front" aria-hidden="true">'+s+'</span></span>';
+  b.onclick=function(){b.classList.toggle('on');FM.beep(520,.06);};h.appendChild(b);});
+</script></body></html>

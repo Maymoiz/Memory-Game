@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play – Flip Match</title><link rel="stylesheet" href="css/style.css"></head><body>
+<main>
+  <div class="hud"><span id="name"></span><span>Moves <b id="mv">0</b></span><span>Time <b id="tm">0:00</b></span></div>
+  <div class="board" id="board"></div>
+</main>
+<div class="end" id="end" role="dialog" aria-modal="true" aria-labelledby="et" hidden>
+  <h2 id="et">Level clear</h2><div class="st" id="es"></div><p id="er" class="lead" style="margin:0"></p>
+  <div class="row" style="justify-content:center"><a class="btn go" id="next" href="#">Next level</a><a class="btn" id="again" href="#">Play again</a><a class="btn" href="levels.html">Levels</a></div>
+</div>
+<script src="js/core.js"></script>
+<script>
+var q=new URLSearchParams(location.search).get('level');
+var L=FM.LEVELS.find(function(x){return x.id===q;})||FM.LEVELS[0];
+if(!FM.Store.unlocked(L.id))location.replace('levels.html');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cards=FM.Game.deck(L.pairs),open=[],matched=0,moves=0,ms=0,locked=false,started=false,last=0,timer;
+var board=document.getElementById('board');
+board.style.setProperty('--c',L.cols);board.style.setProperty('--r',L.rows);
+document.getElementById('name').textContent=L.name;
+cards.forEach(function(c,i){
+  var b=document.createElement('button');b.className='card';b.setAttribute('aria-label','Card '+(i+1)+', face down');
+  b.innerHTML='<span class="in"><span class="f back"></span><span class="f front" aria-hidden="true">'+c.s+'</span></span>';
+  b.onclick=function(){flip(i);};c.el=b;board.appendChild(b);});
+FM.track('level_start',{level:L.id});
+
+function flip(i){
+  var c=cards[i];if(locked||c.done||open.indexOf(i)>-1)return;
+  if(!started){started=true;last=performance.now();
+    timer=setInterval(function(){var n=performance.now();if(!document.hidden)ms+=n-last;last=n;document.getElementById('tm').textContent=FM.fmt(ms);},250);
+    FM.track('first_interaction',{level:L.id});}
+  open.push(i);c.el.classList.add('on');c.el.setAttribute('aria-label','Card '+(i+1)+', '+c.s);FM.beep(520,.06);
+  if(open.length<2)return;
+  moves++;document.getElementById('mv').textContent=moves;
+  var a=cards[open[0]],b=cards[open[1]];
+  if(FM.Game.isMatch(a,b)){
+    a.done=b.done=true;a.el.classList.add('ok');b.el.classList.add('ok');open=[];matched++;FM.beep(880,.14);
+    if(matched===L.pairs)win();
+  }else{
+    locked=true;
+    setTimeout(function(){[a,b].forEach(function(x){x.el.classList.remove('on');x.el.setAttribute('aria-label','Card '+(cards.indexOf(x)+1)+', face down');});
+      open=[];locked=false;FM.beep(300,.1);},reduce?350:750);
+  }
+}
+function win(){
+  clearInterval(timer);
+  var s=FM.Game.stars(moves,L.pairs),rec=FM.Store.record(L.id,{time:ms,moves:moves,stars:s});
+  FM.track('level_complete',{level:L.id,moves:moves,time_s:Math.round(ms/1000),stars:s});
+  var i=FM.LEVELS.indexOf(L),nx=FM.LEVELS[i+1];
+  document.getElementById('es').textContent=FM.stars(s);
+  document.getElementById('er').textContent=moves+' moves in '+FM.fmt(ms)+' · best '+FM.fmt(rec.time);
+  document.getElementById('again').href='play.html?level='+L.id;
+  var n=document.getElementById('next');if(nx)n.href='play.html?level='+nx.id;else n.hidden=true;
+  setTimeout(function(){document.getElementById('end').hidden=false;FM.beep(990,.3);(nx?n:document.getElementById('again')).focus();},reduce?200:650);
+}
+</script></body></html>

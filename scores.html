@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scores – Flip Match</title><link rel="stylesheet" href="css/style.css"></head><body>
+<main><h1 style="font-size:clamp(36px,8vw,64px)">Your scores</h1>
+<table><thead><tr><th>Level</th><th>Stars</th><th>Best time</th><th>Fewest moves</th></tr></thead><tbody id="t"></tbody></table>
+<p id="total" class="lead"></p><button class="btn" id="rs">Reset progress</button></main>
+<script src="js/core.js"></script>
+<script>
+var d=FM.Store.read(),sum=0;
+document.getElementById('t').innerHTML=FM.LEVELS.map(function(l){var r=d[l.id];if(r)sum+=r.stars;
+  return '<tr><td>'+l.name+'</td><td>'+FM.stars(r?r.stars:0)+'</td><td>'+(r?FM.fmt(r.time):'–')+'</td><td>'+(r?r.moves:'–')+'</td></tr>';}).join('');
+document.getElementById('total').textContent=sum+' of '+FM.LEVELS.length*3+' stars collected';
+var b=document.getElementById('rs');
+b.onclick=function(){if(b.dataset.sure){FM.Store.reset();location.reload();}else{b.dataset.sure=1;b.textContent='Click again to erase all progress';}};
+</script></body></html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Levels – Flip Match</title><link rel="stylesheet" href="css/style.css"></head><body>
+<main><h1 style="font-size:clamp(36px,8vw,64px)">Choose a level</h1><div class="levels" id="lv"></div></main>
+<script src="js/core.js"></script>
+<script>
+var d=FM.Store.read(),box=document.getElementById('lv');
+FM.LEVELS.forEach(function(l,i){
+  var r=d[l.id],open=FM.Store.unlocked(l.id),prev=FM.LEVELS[i-1];
+  var el=document.createElement(open?'a':'div');el.className='lvl'+(open?'':' lock');
+  if(open)el.href='play.html?level='+l.id;
+  el.innerHTML='<h2>'+l.name+'</h2><p>'+l.cols+' × '+l.rows+' · '+l.pairs+' pairs</p><div class="st" aria-label="'+(r?r.stars:0)+' of 3 stars">'+FM.stars(r?r.stars:0)+'</div><p>'+
+    (!open?'Finish '+prev.name+' to unlock':r?'Best '+FM.fmt(r.time)+' · '+r.moves+' moves':'Not played yet')+'</p>';
+  box.appendChild(el);});
+</script></body></html>
